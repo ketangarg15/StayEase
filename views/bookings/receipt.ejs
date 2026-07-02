@@ -1,0 +1,224 @@
+<% layout('/layouts/boilerplate') %>
+<style>
+  /* ===== TICKET STYLES ===== */
+  body { background: #f0f4f8; }
+  .ticket-wrapper { max-width: 750px; margin: 2rem auto; }
+  .ticket {
+    background: #fff;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+  }
+
+  /* Header */
+  .ticket-header {
+    background: linear-gradient(135deg, #fe424d 0%, #c0392b 100%);
+    color: white;
+    padding: 2rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ticket-header .brand { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
+  .ticket-header .brand span { opacity: 0.75; font-weight: 400; font-size: 1rem; display: block; }
+  .confirmed-badge {
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.6);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Body */
+  .ticket-body { padding: 2rem 2.5rem; }
+
+  /* Listing image row */
+  .listing-hero { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.75rem; }
+  .listing-hero img { width: 110px; height: 80px; object-fit: cover; border-radius: 0.75rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .listing-hero .title { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .listing-hero .location { color: #717171; font-size: 0.9rem; }
+
+  /* Grid info */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; margin-bottom: 1.5rem; }
+  .info-item label { font-size: 0.72rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 0.2rem; }
+  .info-item span { font-size: 0.95rem; font-weight: 600; color: #111; }
+
+  /* Dashed divider */
+  .perforated {
+    position: relative;
+    margin: 1.5rem -2.5rem;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, #e5e7eb 0, #e5e7eb 8px, transparent 8px, transparent 16px);
+  }
+  .perforated::before, .perforated::after {
+    content: '';
+    position: absolute;
+    top: -16px;
+    width: 32px; height: 32px;
+    background: #f0f4f8;
+    border-radius: 50%;
+  }
+  .perforated::before { left: -16px; }
+  .perforated::after { right: -16px; }
+
+  /* Bottom section with QR */
+  .ticket-bottom { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+  .billing-block { flex: 1; }
+  .billing-row { display: flex; justify-content: space-between; padding: 0.4rem 0; font-size: 0.9rem; }
+  .billing-row.total { font-weight: 800; font-size: 1.1rem; border-top: 2px solid #111; margin-top: 0.5rem; padding-top: 0.75rem; }
+  .billing-row .label { color: #555; }
+  .billing-row.total .label, .billing-row.total .value { color: #111; }
+
+  .qr-block { text-align: center; flex-shrink: 0; }
+  .qr-block img { border-radius: 0.5rem; border: 4px solid #f3f4f6; }
+  .qr-block p { font-size: 0.7rem; color: #9ca3af; margin-top: 0.4rem; margin-bottom: 0; }
+
+  /* Reference bar */
+  .reference-bar {
+    background: #f8f9fa;
+    border-top: 1px solid #e5e7eb;
+    padding: 1rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: #6b7280;
+  }
+  .reference-bar strong { color: #111; }
+
+  /* Buttons */
+  .actions-bar { text-align: center; margin: 2rem 0 1rem; }
+  .btn-download {
+    background: linear-gradient(135deg, #fe424d, #c0392b);
+    color: white;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 2rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: opacity 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn-download:hover { opacity: 0.9; color: white; }
+
+  /* Print styles */
+  @media print {
+    body { background: white !important; }
+    .no-print { display: none !important; }
+    .ticket-wrapper { max-width: 100%; margin: 0; }
+    .ticket { box-shadow: none; border-radius: 0; }
+    nav, footer, .actions-bar { display: none !important; }
+    @page { size: A4; margin: 1cm; }
+  }
+</style>
+
+<div class="ticket-wrapper">
+  <!-- ACTION BUTTONS (no-print) -->
+  <div class="actions-bar no-print">
+    <button onclick="window.print()" class="btn-download me-2">
+      <i class="fa-solid fa-download"></i> Download / Print Ticket
+    </button>
+    <a href="/profile" class="btn btn-outline-secondary rounded-pill px-4">Back to Profile</a>
+    <a href="/listings" class="btn btn-outline-dark rounded-pill px-4 ms-1">Explore More</a>
+  </div>
+
+  <div class="ticket">
+    <!-- HEADER -->
+    <div class="ticket-header">
+      <div class="brand">
+        <i class="fa-solid fa-globe me-2"></i>StayEase
+        <span>Booking Confirmation</span>
+      </div>
+      <div class="confirmed-badge">
+        <i class="fa-solid fa-circle-check me-1"></i> Confirmed & Paid
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="ticket-body">
+      <!-- Listing hero -->
+      <div class="listing-hero">
+        <img src="<%= booking.listing.image.url %>" alt="<%= booking.listing.title %>"
+          onerror="this.src='https://via.placeholder.com/110x80?text=Stay'">
+        <div>
+          <div class="title"><%= booking.listing.title %></div>
+          <div class="location"><i class="fa-solid fa-location-dot me-1"></i><%= booking.listing.location %>, <%= booking.listing.country %></div>
+        </div>
+      </div>
+
+      <!-- Info grid -->
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Guest Name</label>
+          <span><%= booking.guest.username %></span>
+        </div>
+        <div class="info-item">
+          <label>Email</label>
+          <span><%= booking.guest.email %></span>
+        </div>
+        <div class="info-item">
+          <label>Check-In</label>
+          <span><%= booking.startDate.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+        </div>
+        <div class="info-item">
+          <label>Check-Out</label>
+          <span><%= booking.endDate.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+        </div>
+        <div class="info-item">
+          <label>Duration</label>
+          <span><%= booking.nights || Math.ceil(Math.abs(booking.endDate - booking.startDate) / (1000*60*60*24)) %> Night(s)</span>
+        </div>
+        <div class="info-item">
+          <label>Booked On</label>
+          <span><%= booking.createdAt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></span>
+        </div>
+      </div>
+
+      <!-- Perforated divider -->
+      <div class="perforated"></div>
+
+      <!-- Bottom: Billing + QR -->
+      <div class="ticket-bottom">
+        <div class="billing-block">
+          <h6 class="mb-3" style="font-weight:700; color:#374151;">Billing Summary</h6>
+          <%
+            const nights = booking.nights || Math.ceil(Math.abs(booking.endDate - booking.startDate) / (1000*60*60*24));
+            const basePrice = booking.listing.price * nights;
+            const gst = Math.round(booking.totalPrice - basePrice);
+          %>
+          <div class="billing-row">
+            <span class="label">&#8377; <%= booking.listing.price.toLocaleString('en-IN') %> &times; <%= nights %> night(s)</span>
+            <span class="value">&#8377; <%= basePrice.toLocaleString('en-IN') %></span>
+          </div>
+          <div class="billing-row">
+            <span class="label">GST (18%)</span>
+            <span class="value">&#8377; <%= gst.toLocaleString('en-IN') %></span>
+          </div>
+          <div class="billing-row total">
+            <span class="label">Total Paid</span>
+            <span class="value">&#8377; <%= booking.totalPrice.toLocaleString('en-IN') %></span>
+          </div>
+        </div>
+        <div class="qr-block">
+          <img src="<%= qrCodeDataUrl %>" width="140" height="140" alt="Booking QR Code">
+          <p>Scan to verify booking</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- REFERENCE BAR -->
+    <div class="reference-bar">
+      <span>Booking Ref: <strong><%= booking._id %></strong></span>
+      <span>Transaction: <strong><%= booking.paymentId %></strong></span>
+      <span>Status: <strong style="color:#16a34a;">PAID</strong></span>
+    </div>
+  </div>
+</div>

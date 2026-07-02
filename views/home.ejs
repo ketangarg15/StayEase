@@ -1,0 +1,453 @@
+<% layout('/layouts/boilerplate') %>
+<style>
+  /* ===== HOME PAGE ===== */
+  body { background: #fff; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1a0a0a 0%, #2d0f0f 30%, #1c1c2e 100%);
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 30% 50%, rgba(254,66,77,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 30%, rgba(120,80,255,0.12) 0%, transparent 60%),
+      url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&q=80') center/cover no-repeat;
+    filter: brightness(0.45);
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%);
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 2rem 1rem;
+    max-width: 780px;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 30px;
+    padding: 0.35rem 1rem;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-badge .dot { width:6px; height:6px; background:#4ade80; border-radius:50%; }
+  .hero-title {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    letter-spacing: -1px;
+  }
+  .hero-title .accent { color: #fe424d; }
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  /* Search card */
+  .hero-search-card {
+    background: rgba(255,255,255,0.97);
+    border-radius: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+    backdrop-filter: blur(20px);
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .hero-field {
+    flex: 1;
+    padding: 0.5rem 1.25rem;
+    border-right: 1px solid #f0f0f0;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 0.75rem;
+    min-width: 0;
+  }
+  .hero-field:last-of-type { border-right: none; }
+  .hero-field:hover { background: #f8f9fa; }
+  .hero-field label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #111;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.15rem;
+    cursor: pointer;
+  }
+  .hero-field input, .hero-field select {
+    border: none;
+    outline: none;
+    font-size: 0.9rem;
+    color: #555;
+    background: transparent;
+    width: 100%;
+    cursor: pointer;
+  }
+  .hero-search-btn {
+    background: linear-gradient(135deg, #fe424d, #ff6b6b);
+    color: #fff;
+    border: none;
+    border-radius: 1rem;
+    padding: 0 1.5rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-left: 0.75rem;
+    white-space: nowrap;
+    min-height: 52px;
+    box-shadow: 0 4px 15px rgba(254,66,77,0.4);
+  }
+  .hero-search-btn:hover { opacity: 0.9; transform: scale(1.02); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 2.5rem;
+    justify-content: center;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; }
+  .stat-item .num { font-size: 1.6rem; font-weight: 800; color: #fff; }
+  .stat-item .lbl { font-size: 0.78rem; color: rgba(255,255,255,0.6); margin-top: 0.1rem; }
+
+  /* SECTION shared */
+  .home-section { padding: 5rem 0; }
+  .home-section.grey { background: #f8f9fa; }
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fe424d;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    color: #111;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.5rem;
+  }
+  .section-sub { color: #6b7280; font-size: 1rem; margin-bottom: 2.5rem; }
+
+  /* CATEGORIES */
+  .cat-grid { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; }
+  .cat-grid::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 1rem;
+    text-decoration: none;
+    color: #374151;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.2s;
+    min-width: 90px;
+  }
+  .cat-pill:hover { border-color: #fe424d; box-shadow: 0 4px 16px rgba(254,66,77,0.12); transform: translateY(-3px); color: #fe424d; }
+  .cat-pill i { font-size: 1.5rem; }
+
+  /* LISTING CARDS */
+  .listing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; }
+  .home-card {
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    transition: box-shadow 0.25s, transform 0.25s;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .home-card:hover { box-shadow: 0 12px 35px rgba(0,0,0,0.12); transform: translateY(-4px); }
+  .home-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+  .home-card-body { padding: 1rem 1.1rem 1.2rem; }
+  .home-card-title { font-weight: 700; font-size: 0.95rem; color: #111; margin-bottom: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .home-card-loc { font-size: 0.8rem; color: #9ca3af; margin-bottom: 0.5rem; }
+  .home-card-price { font-weight: 800; font-size: 1rem; color: #111; }
+  .home-card-price span { font-weight: 400; color: #9ca3af; font-size: 0.82rem; }
+
+  /* HOW IT WORKS */
+  .how-card {
+    text-align: center;
+    padding: 2.5rem 2rem;
+    border-radius: 1.25rem;
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .how-card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.08); transform: translateY(-4px); }
+  .how-icon {
+    width: 60px; height: 60px;
+    border-radius: 16px;
+    margin: 0 auto 1.25rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+  }
+  .how-icon.red { background: #fee2e2; color: #fe424d; }
+  .how-icon.blue { background: #eff6ff; color: #3b82f6; }
+  .how-icon.green { background: #f0fdf4; color: #16a34a; }
+  .how-icon.purple { background: #f5f3ff; color: #7c3aed; }
+  .how-title { font-weight: 700; font-size: 1.05rem; color: #111; margin-bottom: 0.5rem; }
+  .how-desc { font-size: 0.88rem; color: #6b7280; line-height: 1.6; }
+
+  /* CTA BANNER */
+  .cta-banner {
+    background: linear-gradient(135deg, #fe424d 0%, #c0392b 100%);
+    border-radius: 2rem;
+    padding: 4rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-banner::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+  }
+  .cta-banner::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -40px;
+    width: 250px; height: 250px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .cta-banner h2 { font-size: 2rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; letter-spacing: -0.5px; }
+  .cta-banner p { color: rgba(255,255,255,0.8); font-size: 1rem; margin-bottom: 2rem; }
+  .cta-btn-white {
+    background: #fff;
+    color: #fe424d;
+    font-weight: 800;
+    border: none;
+    border-radius: 30px;
+    padding: 0.85rem 2.5rem;
+    font-size: 1rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    z-index: 1;
+  }
+  .cta-btn-white:hover { transform: scale(1.04); box-shadow: 0 8px 25px rgba(0,0,0,0.2); color: #fe424d; }
+
+  /* TRUST LOGOS */
+  .trust-row { display: flex; gap: 2rem; justify-content: center; align-items: center; flex-wrap: wrap; opacity: 0.45; filter: grayscale(1); }
+  .trust-row span { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px; color: #111; }
+
+  @media (max-width:600px) {
+    .hero-search-card { flex-direction: column; border-radius: 1.25rem; }
+    .hero-field { border-right: none; border-bottom: 1px solid #f0f0f0; }
+    .hero-field:last-of-type { border-bottom: none; }
+    .hero-search-btn { margin-left: 0; margin-top: 0.75rem; justify-content: center; }
+    .stats-bar { gap: 1.5rem; }
+    .cta-banner { padding: 2.5rem 1.5rem; }
+  }
+</style>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Over 1,000 stays across India
+    </div>
+    <h1 class="hero-title">
+      Find your perfect<br><span class="accent">escape</span> anywhere
+    </h1>
+    <p class="hero-subtitle">
+      Discover unique homes, stunning villas, and cosy retreats.<br>Book confidently with transparent pricing.
+    </p>
+
+    <!-- Search Card -->
+    <form class="hero-search-card" action="/listings" method="GET">
+      <div class="hero-field">
+        <label for="hero-dest"><i class="fa-solid fa-location-dot me-1"></i> Destination</label>
+        <input type="text" id="hero-dest" name="q" placeholder="Where are you going?">
+      </div>
+      <div class="hero-field">
+        <label for="hero-cat"><i class="fa-solid fa-layer-group me-1"></i> Category</label>
+        <select id="hero-cat" name="category">
+          <option value="">Any type</option>
+          <option value="trending">Trending</option>
+          <option value="rooms">Rooms</option>
+          <option value="mountains">Mountains</option>
+          <option value="amazing pools">Amazing Pools</option>
+          <option value="castles">Castles</option>
+          <option value="camping">Camping</option>
+          <option value="farms">Farms</option>
+          <option value="boats">Boats</option>
+        </select>
+      </div>
+      <button type="submit" class="hero-search-btn">
+        <i class="fa-solid fa-magnifying-glass"></i> Search
+      </button>
+    </form>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-item"><div class="num">10K+</div><div class="lbl">Happy Guests</div></div>
+      <div class="stat-item"><div class="num">1,200+</div><div class="lbl">Unique Stays</div></div>
+      <div class="stat-item"><div class="num">4.9★</div><div class="lbl">Average Rating</div></div>
+      <div class="stat-item"><div class="num">200+</div><div class="lbl">Cities Covered</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="home-section">
+  <div class="container">
+    <div class="section-label">Browse by type</div>
+    <h2 class="section-title">Explore what we offer</h2>
+    <div class="cat-grid">
+      <a href="/listings?category=trending" class="cat-pill"><i class="fa-solid fa-fire" style="color:#fe424d;"></i>Trending</a>
+      <a href="/listings?category=mountains" class="cat-pill"><i class="fa-solid fa-mountain" style="color:#6366f1;"></i>Mountains</a>
+      <a href="/listings?category=amazing pools" class="cat-pill"><i class="fa-solid fa-person-swimming" style="color:#06b6d4;"></i>Pools</a>
+      <a href="/listings?category=castles" class="cat-pill"><i class="fa-brands fa-fort-awesome" style="color:#8b5cf6;"></i>Castles</a>
+      <a href="/listings?category=rooms" class="cat-pill"><i class="fa-solid fa-bed" style="color:#f59e0b;"></i>Rooms</a>
+      <a href="/listings?category=camping" class="cat-pill"><i class="fa-solid fa-campground" style="color:#16a34a;"></i>Camping</a>
+      <a href="/listings?category=farms" class="cat-pill"><i class="fa-solid fa-cow" style="color:#92400e;"></i>Farms</a>
+      <a href="/listings?category=arctic" class="cat-pill"><i class="fa-solid fa-snowflake" style="color:#0ea5e9;"></i>Arctic</a>
+      <a href="/listings?category=domes" class="cat-pill"><i class="fa-solid fa-landmark-dome" style="color:#a855f7;"></i>Domes</a>
+      <a href="/listings?category=boats" class="cat-pill"><i class="fa-solid fa-ship" style="color:#0284c7;"></i>Boats</a>
+      <a href="/listings?category=iconic cities" class="cat-pill"><i class="fa-solid fa-mountain-city" style="color:#dc2626;"></i>Cities</a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED STAYS -->
+<section class="home-section grey">
+  <div class="container">
+    <div class="section-label">Handpicked for you</div>
+    <h2 class="section-title">Featured Stays</h2>
+    <p class="section-sub">Our latest and most loved properties — ready to book.</p>
+    <div class="listing-grid">
+      <% for (let listing of featured) { %>
+        <a href="/listings/<%= listing._id %>" class="home-card">
+          <img src="<%= listing.image.url %>" alt="<%= listing.title %>"
+            onerror="this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&q=80'">
+          <div class="home-card-body">
+            <div class="home-card-title"><%= listing.title %></div>
+            <div class="home-card-loc"><i class="fa-solid fa-location-dot me-1"></i><%= listing.location %>, <%= listing.country %></div>
+            <div class="home-card-price">&#8377; <%= listing.price.toLocaleString('en-IN') %> <span>/ night</span></div>
+          </div>
+        </a>
+      <% } %>
+    </div>
+    <div class="text-center mt-4">
+      <a href="/listings" class="btn btn-dark rounded-pill px-4 py-2 fw-600">
+        View all stays <i class="fa-solid fa-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="home-section">
+  <div class="container">
+    <div class="section-label">Simple &amp; fast</div>
+    <h2 class="section-title">How StayEase works</h2>
+    <p class="section-sub">Book your perfect stay in 3 easy steps</p>
+    <div class="row g-4">
+      <div class="col-md-3 col-sm-6">
+        <div class="how-card">
+          <div class="how-icon red"><i class="fa-solid fa-magnifying-glass"></i></div>
+          <div class="how-title">Search</div>
+          <div class="how-desc">Enter your destination, dates, and preferences to discover the perfect stay.</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="how-card">
+          <div class="how-icon blue"><i class="fa-solid fa-calendar-check"></i></div>
+          <div class="how-title">Choose dates</div>
+          <div class="how-desc">Pick your check-in and check-out. See real-time availability and pricing.</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="how-card">
+          <div class="how-icon green"><i class="fa-solid fa-credit-card"></i></div>
+          <div class="how-title">Pay securely</div>
+          <div class="how-desc">Complete payment through our secure gateway. Instant confirmation guaranteed.</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="how-card">
+          <div class="how-icon purple"><i class="fa-solid fa-key"></i></div>
+          <div class="how-title">Check in</div>
+          <div class="how-desc">Show your digital ticket with QR code at check-in. Enjoy your stay!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="home-section" style="padding-top:0;">
+  <div class="container">
+    <div class="cta-banner">
+      <h2>Ready to earn with your property?</h2>
+      <p>Join thousands of hosts who earn every month by listing on StayEase.</p>
+      <a href="/signup" class="cta-btn-white">
+        <i class="fa-solid fa-house-chimney"></i> List your home — it's free
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="home-section" style="padding:2rem 0 3rem;">
+  <div class="container text-center">
+    <p class="text-muted mb-3" style="font-size:0.82rem; text-transform:uppercase; letter-spacing:1px; font-weight:600;">Trusted by guests at</p>
+    <div class="trust-row">
+      <span>Marriott</span>
+      <span>Airbnb</span>
+      <span>MakeMyTrip</span>
+      <span>Booking.com</span>
+      <span>OYO</span>
+    </div>
+  </div>
+</section>

@@ -15,6 +15,10 @@ const listingSchema = new Schema({
   price: Number,
   location: String,
   country: String,
+  category: {
+    type: String,
+    enum: ["trending", "rooms", "iconic cities", "mountains", "castles", "amazing pools", "camping", "farms", "arctic", "domes", "boats"],
+  },
   reviews: [
     {
       type: Schema.Types.ObjectId,
@@ -35,8 +39,19 @@ const listingSchema = new Schema({
       type: [Number],
       required: true
     }
+  },
+  isAvailable: {
+    type: Boolean,
+    default: true
   }
 });
+
+listingSchema.virtual('avgRating').get(function () {
+  if (!this.reviews || this.reviews.length === 0) return 0;
+  const sum = this.reviews.reduce((acc, r) => acc + (r.rating || 0), 0);
+  return Math.round((sum / this.reviews.length) * 10) / 10;
+});
+
 
 listingSchema.post("findOneAndDelete", async (listing) => {
   if (listing) {

@@ -11,10 +11,15 @@ import passport from "passport";
 import LocalStrategy from "passport-local";
 import User from "./models/user.js";
 import MongoStore from 'connect-mongo';
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+
 // Import Routers
 import listingRouter from "./routes/listing.js";
 import reviewRouter from "./routes/review.js";
 import userRouter from "./routes/user.js";
+import bookingRouter from "./routes/booking.js";
+import wishlistRouter from "./routes/wishlist.js";
 
 // Replicate __dirname functionality in ES Modules
 import { fileURLToPath } from 'url';
@@ -23,7 +28,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const app = express();
-const dbURL=process.env.ATLASDB_URL;
+const dbURL = process.env.ATLASDB_URL;
+
 main()
   .then(() => {
     console.log("connected to DB");
@@ -43,19 +49,52 @@ app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, '/public')));
 
-const store=MongoStore.create({
-  mongoUrl:dbURL,
-  crypto:{
+// Security middleware
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false,
+}));
+// Inline body sanitizer (removes $ and . keys from req.body — Express 5 compatible)
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === 'object') {
+    const sanitize = (obj) => {
+      for (const key in obj) {
+        if (/[$.]/g.test(key)) {
+          delete obj[key];
+        } else if (typeof obj[key] === 'object') {
+          sanitize(obj[key]);
+        }
+      }
+    };
+    sanitize(req.body);
+  }
+  next();
+});
+
+// Rate limiters
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20,
+  message: "Too many login attempts. Please try again after 15 minutes.",
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const store = MongoStore.create({
+  mongoUrl: dbURL,
+  crypto: {
     secret: process.env.SESSION_SECRET,
   },
-  touchAfter: 24*3600,
+  touchAfter: 24 * 3600,
 });
-store.on("error",()=>{
-  console.log("ERROR in MONGO SESSION STORE",err);
-})
+
+store.on("error", (err) => {
+  console.log("ERROR in MONGO SESSION STORE", err);
+});
+
 const sessionOptions = {
   store: store,
-  secret:  process.env.SESSION_SECRET,
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
@@ -79,11 +118,16 @@ app.use((req, res, next) => {
   res.locals.success = req.flash("success");
   res.locals.error = req.flash("error");
   res.locals.currUser = req.user;
+  res.locals.q = req.query.q || "";
   next();
 });
 
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
+app.use("/listings/:id/bookings", bookingRouter);
+app.use("/wishlist", wishlistRouter);
+app.use("/login", authLimiter);
+app.use("/signup", authLimiter);
 app.use("/", userRouter);
 
 app.use((req, res, next) => {
@@ -91,10 +135,16 @@ app.use((req, res, next) => {
 });
 
 app.use((err, req, res, next) => {
+  // Ensure locals are always defined to avoid EJS ReferenceErrors
+  res.locals.success = res.locals.success || [];
+  res.locals.error = res.locals.error || [];
+  res.locals.currUser = res.locals.currUser || null;
+  res.locals.q = res.locals.q || "";
   let { statusCode = 500, message = "Something went wrong" } = err;
   res.status(statusCode).render("error.ejs", { err });
 });
 
-app.listen(3030, () => {
-  console.log("server is listening to port 3030");
+const PORT = process.env.PORT || 3030;
+app.listen(PORT, () => {
+  console.log(`server is listening to port ${PORT}`);
 });

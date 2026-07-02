@@ -1,0 +1,97 @@
+<% layout('/layouts/boilerplate') %>
+<style>
+  .static-hero { background: linear-gradient(135deg, #fff5f5, #fff); padding: 4rem 0 2rem; border-bottom: 1px solid #f0f0f0; }
+  .static-hero h1 { font-size: 2.5rem; font-weight: 800; color: #111; letter-spacing: -0.5px; }
+  .static-hero p { color: #6b7280; font-size: 1.05rem; }
+  .search-help { display: flex; max-width: 500px; border: 1.5px solid #e5e7eb; border-radius: 40px; overflow: hidden; }
+  .search-help input { flex: 1; border: none; outline: none; padding: 0.75rem 1.25rem; font-size: 0.9rem; }
+  .search-help button { background: #fe424d; color: #fff; border: none; padding: 0.75rem 1.5rem; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+  .faq-section { padding: 4rem 0; }
+  .topic-card { border: 1.5px solid #e5e7eb; border-radius: 1.25rem; padding: 1.75rem; cursor: pointer; transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s; }
+  .topic-card:hover { border-color: #fe424d; box-shadow: 0 6px 24px rgba(254,66,77,0.1); transform: translateY(-3px); }
+  .topic-icon { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 1rem; }
+  .topic-title { font-weight: 700; font-size: 1rem; color: #111; margin-bottom: 0.3rem; }
+  .topic-desc { font-size: 0.85rem; color: #6b7280; margin: 0; }
+  .accordion-button:not(.collapsed) { background: #fff5f5; color: #fe424d; box-shadow: none; }
+  .accordion-button:focus { box-shadow: none; border-color: transparent; }
+  .accordion-item { border: 1.5px solid #e5e7eb; border-radius: 0.75rem !important; margin-bottom: 0.75rem; overflow: hidden; }
+  .contact-strip { background: linear-gradient(135deg, #fe424d, #c0392b); border-radius: 1.5rem; padding: 3rem 2rem; text-align: center; color: #fff; }
+</style>
+
+<div class="static-hero">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span style="background:#fee2e2; color:#fe424d; padding:0.3rem 1rem; border-radius:20px; font-size:0.8rem; font-weight:700;">HELP CENTER</span>
+    </div>
+    <h1 class="text-center mb-2">How can we help you?</h1>
+    <p class="text-center mb-4">Search our knowledge base or browse topics below</p>
+    <div class="search-help mx-auto mb-2">
+      <input type="text" id="faqSearch" placeholder="Search for answers…" oninput="filterFaq(this.value)">
+      <button type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+  </div>
+</div>
+
+<div class="faq-section">
+  <div class="container">
+    <!-- Topic Cards -->
+    <h5 class="fw-bold mb-4">Browse by topic</h5>
+    <div class="row g-3 mb-5">
+      <div class="col-md-3 col-sm-6"><div class="topic-card" onclick="scrollToSection('booking-faq')"><div class="topic-icon" style="background:#fee2e2; color:#fe424d;"><i class="fa-solid fa-calendar-check"></i></div><div class="topic-title">Booking & Reservations</div><p class="topic-desc">Dates, cancellations, modifications</p></div></div>
+      <div class="col-md-3 col-sm-6"><div class="topic-card" onclick="scrollToSection('payment-faq')"><div class="topic-icon" style="background:#eff6ff; color:#3b82f6;"><i class="fa-solid fa-credit-card"></i></div><div class="topic-title">Payments & Refunds</div><p class="topic-desc">Billing, receipts, GST</p></div></div>
+      <div class="col-md-3 col-sm-6"><div class="topic-card" onclick="scrollToSection('host-faq')"><div class="topic-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-house-chimney"></i></div><div class="topic-title">Hosting</div><p class="topic-desc">Listings, earnings, management</p></div></div>
+      <div class="col-md-3 col-sm-6"><div class="topic-card" onclick="scrollToSection('account-faq')"><div class="topic-icon" style="background:#f5f3ff; color:#7c3aed;"><i class="fa-solid fa-user-circle"></i></div><div class="topic-title">Account & Profile</div><p class="topic-desc">Login, settings, security</p></div></div>
+    </div>
+
+    <!-- FAQs -->
+    <div id="faq-list">
+      <h5 class="fw-bold mb-3" id="booking-faq"><i class="fa-solid fa-calendar-check me-2 text-danger"></i>Booking & Reservations</h5>
+      <div class="accordion mb-4" id="acc1">
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q1">How do I book a stay?</button></h2><div id="q1" class="accordion-collapse collapse"><div class="accordion-body">Browse listings on the Explore page, pick your dates using the calendar, and click Reserve. You'll be taken to checkout to confirm your details and pay securely.</div></div></div>
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">Can I modify my booking dates?</button></h2><div id="q2" class="accordion-collapse collapse"><div class="accordion-body">Currently, modifications require cancelling and rebooking. We're working on a direct modification feature.</div></div></div>
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">How do I cancel a booking?</button></h2><div id="q3" class="accordion-collapse collapse"><div class="accordion-body">Go to your Profile → Your Trips and click the Cancel button on any upcoming booking. Cancellation is free if done more than 24 hours before check-in.</div></div></div>
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">Why are some dates greyed out on the calendar?</button></h2><div id="q4" class="accordion-collapse collapse"><div class="accordion-body">Grey dates mean the property is already booked for those dates. You'll need to choose a different date range that doesn't overlap with existing bookings.</div></div></div>
+      </div>
+
+      <h5 class="fw-bold mb-3" id="payment-faq"><i class="fa-solid fa-credit-card me-2 text-primary"></i>Payments & Refunds</h5>
+      <div class="accordion mb-4" id="acc2">
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5">What payment methods are accepted?</button></h2><div id="q5" class="accordion-collapse collapse"><div class="accordion-body">We accept Visa, Mastercard, and American Express. UPI and net banking support is coming soon.</div></div></div>
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q6">Is GST included in the price?</button></h2><div id="q6" class="accordion-collapse collapse"><div class="accordion-body">Yes. All prices shown at checkout include 18% GST. Your receipt will show the full breakdown.</div></div></div>
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q7">How do I download my receipt?</button></h2><div id="q7" class="accordion-collapse collapse"><div class="accordion-body">Visit Profile → Your Trips → click Receipt on any booking. On the receipt page, click "Download / Print Ticket" to save a PDF with your QR code.</div></div></div>
+      </div>
+
+      <h5 class="fw-bold mb-3" id="host-faq"><i class="fa-solid fa-house-chimney me-2 text-success"></i>Hosting</h5>
+      <div class="accordion mb-4" id="acc3">
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q8">How do I become a host?</button></h2><div id="q8" class="accordion-collapse collapse"><div class="accordion-body">Sign up and select "Host" as your role. You can then create listings from the "New Listing" button in your profile dashboard.</div></div></div>
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q9">How do I manage my listings?</button></h2><div id="q9" class="accordion-collapse collapse"><div class="accordion-body">Your Host Dashboard (Profile page) shows all your listings with options to Edit, Delete, and toggle availability on/off without deleting.</div></div></div>
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q10">When do I receive my earnings?</button></h2><div id="q10" class="accordion-collapse collapse"><div class="accordion-body">The Host Dashboard shows your total earnings and monthly chart. Payouts are processed within 24 hours of a guest's check-in.</div></div></div>
+      </div>
+
+      <h5 class="fw-bold mb-3" id="account-faq"><i class="fa-solid fa-user-circle me-2 text-purple" style="color:#7c3aed;"></i>Account & Profile</h5>
+      <div class="accordion mb-4" id="acc4">
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q11">How do I reset my password?</button></h2><div id="q11" class="accordion-collapse collapse"><div class="accordion-body">Use the "Forgot Password" link on the login page. A reset link will be sent to your registered email.</div></div></div>
+        <div class="accordion-item faq-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q12">Is my data secure?</button></h2><div id="q12" class="accordion-collapse collapse"><div class="accordion-body">Yes. We use HTTPS, bcrypt password hashing, and session-based authentication. Your payment details are never stored on our servers.</div></div></div>
+      </div>
+    </div>
+
+    <!-- Still need help? -->
+    <div class="contact-strip mt-4">
+      <h4 class="fw-bold mb-2">Still have questions?</h4>
+      <p class="mb-3" style="opacity:0.85;">Our support team is here 9 AM – 9 PM IST, 7 days a week</p>
+      <a href="/contact" class="btn btn-light fw-bold rounded-pill px-4 me-2"><i class="fa-solid fa-envelope me-1"></i> Contact Support</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterFaq(val) {
+  const items = document.querySelectorAll('.faq-item');
+  val = val.toLowerCase();
+  items.forEach(item => {
+    item.style.display = item.innerText.toLowerCase().includes(val) ? '' : 'none';
+  });
+}
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>

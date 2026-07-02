@@ -1,0 +1,128 @@
+<% layout('/layouts/boilerplate') %>
+<style>
+  .contact-hero { background: linear-gradient(135deg, #fff5f5, #fff); padding: 4rem 0 3rem; border-bottom: 1px solid #f0f0f0; text-align: center; }
+  .contact-hero h1 { font-size: 2.5rem; font-weight: 800; color: #111; letter-spacing: -0.5px; }
+  .channel-card { border: 1.5px solid #e5e7eb; border-radius: 1.25rem; padding: 2rem 1.5rem; text-align: center; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; height: 100%; }
+  .channel-card:hover { border-color: #fe424d; box-shadow: 0 8px 28px rgba(254,66,77,0.1); transform: translateY(-4px); }
+  .ch-icon { width: 60px; height: 60px; border-radius: 16px; margin: 0 auto 1.25rem; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  .form-card { background: #fff; border: 1.5px solid #e5e7eb; border-radius: 1.5rem; padding: 2.5rem; box-shadow: 0 4px 24px rgba(0,0,0,0.05); }
+  .form-control:focus { border-color: #fe424d; box-shadow: 0 0 0 3px rgba(254,66,77,0.1); }
+  .btn-submit { background: linear-gradient(135deg, #fe424d, #ff6b6b); color: #fff; border: none; border-radius: 30px; padding: 0.75rem 2.5rem; font-weight: 700; font-size: 1rem; transition: opacity 0.2s; }
+  .btn-submit:hover { opacity: 0.88; color: #fff; }
+  .info-block { background: #f8f9fa; border-radius: 1rem; padding: 1.5rem; }
+  .info-block h6 { font-weight: 700; color: #111; }
+</style>
+
+<div class="contact-hero">
+  <div class="container">
+    <span style="background:#fee2e2; color:#fe424d; padding:0.3rem 1rem; border-radius:20px; font-size:0.8rem; font-weight:700;" class="mb-3 d-inline-block">CONTACT US</span>
+    <h1 class="mb-2">We're here to help</h1>
+    <p class="text-muted" style="font-size:1.05rem;">Reach out via any channel and we'll respond within a few hours</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <!-- Contact Channels -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="channel-card">
+        <div class="ch-icon" style="background:#fee2e2; color:#fe424d;"><i class="fa-solid fa-envelope"></i></div>
+        <h5 class="fw-bold mb-1">Email Support</h5>
+        <p class="text-muted mb-3" style="font-size:0.88rem;">We reply within 4 hours on business days</p>
+        <a href="mailto:support@stayease.in" class="btn btn-outline-danger rounded-pill px-4 fw-600" style="font-weight:600;">support@stayease.in</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="channel-card">
+        <div class="ch-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-phone"></i></div>
+        <h5 class="fw-bold mb-1">Phone Support</h5>
+        <p class="text-muted mb-3" style="font-size:0.88rem;">Available 9 AM – 9 PM IST, 7 days a week</p>
+        <a href="tel:+918000123456" class="btn btn-outline-success rounded-pill px-4" style="font-weight:600;">+91 8000 123 456</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="channel-card">
+        <div class="ch-icon" style="background:#eff6ff; color:#3b82f6;"><i class="fa-brands fa-whatsapp" style="font-size:1.6rem;"></i></div>
+        <h5 class="fw-bold mb-1">WhatsApp Chat</h5>
+        <p class="text-muted mb-3" style="font-size:0.88rem;">Instant support via WhatsApp message</p>
+        <a href="https://wa.me/918000123456" target="_blank" class="btn btn-outline-primary rounded-pill px-4" style="font-weight:600;">Start Chat</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 align-items-start">
+    <!-- Contact Form -->
+    <div class="col-lg-7">
+      <div class="form-card">
+        <h4 class="fw-bold mb-1">Send us a message</h4>
+        <p class="text-muted mb-4" style="font-size:0.9rem;">Fill in your details and we'll get back to you promptly</p>
+        <form id="contactForm" onsubmit="handleSubmit(event)">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-600" style="font-weight:600;">Full Name</label>
+              <input type="text" class="form-control" placeholder="Your name" required
+                value="<% if (typeof currUser !== 'undefined' && currUser) { %><%= currUser.username %><% } %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600" style="font-weight:600;">Email</label>
+              <input type="email" class="form-control" placeholder="your@email.com" required
+                value="<% if (typeof currUser !== 'undefined' && currUser) { %><%= currUser.email %><% } %>">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-600" style="font-weight:600;">Subject</label>
+            <select class="form-select">
+              <option value="">Choose a topic…</option>
+              <option>Booking issue</option>
+              <option>Payment / Refund</option>
+              <option>Host support</option>
+              <option>Account & login</option>
+              <option>Report a problem</option>
+              <option>General inquiry</option>
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-600" style="font-weight:600;">Message</label>
+            <textarea class="form-control" rows="5" placeholder="Describe your issue in detail…" required></textarea>
+          </div>
+          <button type="submit" class="btn-submit w-100"><i class="fa-solid fa-paper-plane me-2"></i> Send Message</button>
+        </form>
+        <div id="form-success" class="alert alert-success mt-3 d-none rounded-3">
+          <i class="fa-solid fa-circle-check me-2"></i> Thank you! We've received your message and will respond within 4 hours.
+        </div>
+      </div>
+    </div>
+
+    <!-- Info sidebar -->
+    <div class="col-lg-5">
+      <div class="info-block mb-3">
+        <h6><i class="fa-solid fa-clock me-2 text-danger"></i> Support Hours</h6>
+        <table class="table table-sm mb-0" style="font-size:0.88rem;">
+          <tr><td>Monday – Friday</td><td class="fw-bold">9 AM – 9 PM IST</td></tr>
+          <tr><td>Saturday</td><td class="fw-bold">10 AM – 6 PM IST</td></tr>
+          <tr><td>Sunday</td><td class="fw-bold">11 AM – 5 PM IST</td></tr>
+        </table>
+      </div>
+      <div class="info-block mb-3">
+        <h6><i class="fa-solid fa-location-dot me-2 text-danger"></i> Office Address</h6>
+        <p class="mb-0" style="font-size:0.88rem; color:#555;">StayEase Pvt. Ltd.<br>Level 5, Tech Park, Sector 18<br>Noida, Uttar Pradesh – 201301</p>
+      </div>
+      <div class="info-block">
+        <h6><i class="fa-solid fa-circle-question me-2 text-danger"></i> Quick Links</h6>
+        <ul class="list-unstyled mb-0" style="font-size:0.88rem;">
+          <li class="mb-1"><a href="/help" class="text-decoration-none text-danger">→ Help Center & FAQs</a></li>
+          <li class="mb-1"><a href="/terms" class="text-decoration-none text-danger">→ Terms & Conditions</a></li>
+          <li><a href="/privacy" class="text-decoration-none text-danger">→ Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function handleSubmit(e) {
+  e.preventDefault();
+  document.getElementById('contactForm').classList.add('d-none');
+  document.getElementById('form-success').classList.remove('d-none');
+}
+</script>
